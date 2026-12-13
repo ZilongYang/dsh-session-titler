@@ -600,3 +600,48 @@ try { … await resolve(route.provider, route.model) } catch (error) { … }
 
 - 本插件仍只注册 legacy Slot（`sidebar.workspaces.session.menu.item`），未迁移到 `ctx.contextMenus`；迁移留作后续独立改动。
 - 0.3.0-rc.1 上的菜单位置、窄窗口等交互项本次未逐项记录，只确认了标题生成与写入主链路。
+
+### A11 DSH `0.x` 全程兼容：0.2.5 把上界放宽到 `<1.0.0-0`（2026-12-13）
+
+**背景**：0.2.4 已把上界放到 `<0.4.0-0`，但 DSH 每发一个 minor（0.4、0.5……）本插件就要跟着改一次上界，否则会被判 incompatible；而插件市场/索引的展示又会滞后约 24 小时，中间存在一段「DSH 已升级、市场还认为不兼容」的窗口。子龙要求把兼容范围统一放宽到「小于 1.0」，一次性消除这个反复窗口。
+
+**结论**：本插件没有用到 0.3.0 删除 / 改名的 API（本轮再次复查，命中 0 处），无需迁移；本版只动兼容声明与文档，**功能代码零改动**。
+
+#### A11.1 0.3.0 删除 / 改名 API 自查（复查）
+
+| 0.3.0 删除 / 改名项 | 本仓使用情况 |
+|---|---|
+| `ctx.rewind` | 未使用（全仓检索 0 处） |
+| rewind Remote | 未使用 |
+| `sessionActivities`（已改名 `sessionPanelActivities`） | 旧名与新名均未使用 |
+| `ctx.sessionProjections` 的 `checkpoint` / `restore` / `hydrate` / `cachedSnapshot` | 未使用（`client.js` 里的焦点恢复 ref 与投影 API 无关） |
+| `sessionProjectionCache.cachedPredecessorTitle` | 未使用 |
+| `evaluateState` | 未使用 |
+
+检索方式：在仓库内对上述标识符做全局检索（`*.js` / `*.json` / `*.yml`，排除 `node_modules`）；结论仍是命中 **0 处**（除本文档表格对标识符的引用外）。
+
+#### A11.2 范围语义（写进 README，供用户理解）
+
+- `engines.dsh` / `dsh.compatibility.dsh` 均为 `">=0.2.0-rc.1 <1.0.0-0"`，下界保持 0.2.0-rc.1 不变。
+- `<1.0.0-0` 是 semver 的「排除 `1.0.0` 及其所有预发布」写法：`1.0.0-0` 是最小的 1.0.0 预发布，`<` 把它和更大的版本全部排除。
+- DSH 校验时用 semver 的 `includePrerelease: true`，因此 `0.9.x` 的预发布（如 `0.9.0-rc.1`）会被接住，而 `1.0.0-alpha.0`、`1.0.0` 会被拒。
+- 含义：**DSH `0.x` 全程都允许安装与运行**，不再因 minor 升级被判不兼容；**`1.0.0` 起重新收紧**，届时需重新核对 API 后再决定是否放宽。
+
+#### A11.3 本版（0.2.5）改动
+
+- `package.json`：`version` `0.2.4 → 0.2.5`；`engines.dsh` 与 `dsh.compatibility.dsh` 由 `>=0.2.0-rc.1 <0.4.0-0` 放宽为 `>=0.2.0-rc.1 <1.0.0-0`（下界不变）。
+- `package.json`：`dsh.compatibility.dshReleases` 中 `0.3.0-rc.1: compatible` 保留（0.2.4 已实测标注），其它历史条目不动。
+- 代码：`index.js` / `client.js` / `title.js` / `fence.js` **零改动**。
+- 文档：README 兼容表新增 `0.4.x – 0.9.x` 声明行、更新「不支持」边界为 `>= 1.0.0-0`、补「0.2.5 改了什么」与范围语义、文档索引挂新清单；本附录；`docs/RELEASE-CHECKLIST-0.2.5.md`。
+
+#### A11.4 验证
+
+- `node --check index.js` / `client.js` / `title.js` / `fence.js` 通过。
+- `npm test` = `node --test` **31 条全绿**（行为未变，未新增 / 删除用例）。
+- semver 复核（`includePrerelease: true`，范围 `>=0.2.0-rc.1 <1.0.0-0`）：`0.2.1-rc.5`、`0.3.0-rc.1`、`0.9.0-rc.1`、`0.9.9` 均在范围内；`1.0.0-alpha.0`、`1.0.0` 均被拒。
+
+#### A11.5 未做 / 残留
+
+- `0.4.x – 0.9.x` 未逐版实机验收，属**声明可用**而非「已验证可用」；`dshReleases` 仍按实测情况逐条标注。
+- `1.0.0` 的 API 变化未核对，届时必须重新评估上界，不能直接沿用本范围。
+- 发布（npm / tag / GitHub Release）仍按既有流程等子龙实机验收后执行；`docs/02` 的发版记录也在 publish 后再补。
