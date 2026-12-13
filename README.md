@@ -173,7 +173,8 @@ dsh plugin --profile <你的profile> add link:/绝对路径/dsh-session-titler
 | `0.2.1-alpha.3` / `alpha.4` / `alpha.5` / `rc.1` | 未实测 | `alpha.4` 已从 npm 取源码 diff（插件可见 API 未变），但未实机跑过，故声明里标 `unknown` |
 | `0.2.1-rc.2` | 已验证可用 | 桌面版与 CLI 均为该版本；客户端 `session-controller`/`gateway` 逐包 diff 无代码差异，「确认修改」实机验证通过（见 `docs/01` 附录 A7） |
 | `0.2.2-rc.1` | 已验证可用 | 桌面版 DSH `0.2.2-rc.1` 实机验收通过：菜单行落在「复制会话 ID」之后、「归档」之前，弹窗/取消/确认写入均正常（见 `docs/RELEASE-CHECKLIST-0.2.3.md`）；源码级依据见 `docs/COMPAT-2026-11-05-dsh-0.2.2-rc.1.md` |
-| `< 0.2.0-rc.1` / `>= 0.3.0` | 不支持 | 声明范围之外 |
+| `0.3.0-rc.1` | 已验证可用 | 子龙在本机桌面版 DSH `0.3.0-rc.1` 上实机验收通过：标题生成与「确认修改」写入正常；已按 0.3.0 移除/改名的 API 清单自查，未命中（见 `docs/01` 附录 A10） |
+| `< 0.2.0-rc.1` / `>= 0.4.0-0` | 不支持 | 声明范围之外 |
 
 > **0.2.1 修了什么**：0.2.0 为了给重命名路径加存在性判断，把 `binding.session.rename` 摘成变量再裸调用，严格模式下丢了 `this`，于是点「确认修改」必报 `Cannot read properties of undefined (reading 'remote')`。0.2.1 改回与官方「重命名」同形的**方法调用**（`session.rename(title)`）。完整证据链见 `docs/01` 附录 A7。
 
@@ -181,15 +182,17 @@ dsh plugin --profile <你的profile> add link:/绝对路径/dsh-session-titler
 
 > **0.2.3 改了什么**：**没有功能变化**。DSH 0.2.2 把内置会话菜单动作迁到 `ctx.contextMenus`（旧 Slot 降级为 legacy），本插件那一行因此从「重命名」下方下沉到「复制会话 ID」之后、「归档」之前；本版只同步文案/文档与 `dsh.compatibility.dshReleases` 兼容矩阵，代码路径、错误码与「确认后才写入」的承诺全部不变。详见 `docs/01` 附录 A9。
 
+> **0.2.4 改了什么**：**没有功能代码变更**，只把兼容声明放开到 DSH 0.3.0。DSH 自 `0.2.1-alpha.3` 起插件兼容性只按插件自己的 `engines.dsh` 判定（`peerDependencies` 不参与），旧范围 `>=0.2.0-rc.1 <0.3.0-0` 不含 0.3.x，会在 0.3.x 上被判 incompatible；本版把 `engines.dsh` 与 `dsh.compatibility.dsh` 的上界一起放宽到 `<0.4.0-0`（下界不变），并在子龙实机验收后把 `0.3.0-rc.1` 标为 `compatible`。详见 `docs/01` 附录 A10 与 `docs/RELEASE-CHECKLIST-0.2.4.md`。
+
 `package.json` 里有两处声明，含义不同：
 
-- **`engines.dsh`**：`">=0.2.0-rc.1 <0.3.0-0"`。插件市场的装前检查读它（顶层 `engines.dsh` 或 `dsh.engines.dsh` 都读，前者优先），落在范围外会**拒绝安装并说明原因**，而不是装完再崩。
+- **`engines.dsh`**：`">=0.2.0-rc.1 <0.4.0-0"`。插件市场的装前检查读它（顶层 `engines.dsh` 或 `dsh.engines.dsh` 都读，前者优先），落在范围外会**拒绝安装并说明原因**，而不是装完再崩。
 - **`dsh.compatibility`**：同样的范围 + `dshReleases` 逐版本标注（`compatible` / `unknown`），供市场页面与目录展示。
 - 本插件**故意不声明 `peerDependencies`**：DSH 自身的准入闸门（`dsh-app-boot` 的 `evaluatePluginCompatibility`）只读 `@deepseek-ai/dsh*` 的 peer；一旦声明而范围不满足，处理方式是**禁用该行 / 整个 bundle 被跳过**（静默消失，比明确报错更难排查），而 `engines.dsh` 只是“装前拒绝 + 展示”，语义正是我们要的。
 
 市场化里提示「不兼容 / 已停止安装」时：确认你的 DSH 确实在声明范围内；若你明确要冒险试装，用 `dsh plugin allow-version` 或在插件页授予 **exact-version 豁免**（写进 profile 的 `compatibility.json`，只对“该插件的该版本 + 该 DSH 版本”这一对生效）。
 
-**运行时不自报版本，按能力自适应**：`index.js` / `title.js` 不猜版本号，而是探测宿主实际有什么——`llm.stream` 优先、`llm.prepareCall` 兜底、`listProviders` / `resolveModelInfo` 缺失就不做对应的路由过滤、客户端 `sessions.using` 缺失就给可读文案。所以同一份代码在 0.2.0-rc.2 与 0.2.1-alpha.x 上都能跑，不需要分支版本号。
+**运行时不自报版本，按能力自适应**：`index.js` / `title.js` 不猜版本号，而是探测宿主实际有什么——`llm.stream` 优先、`llm.prepareCall` 兜底、`listProviders` / `resolveModelInfo` 缺失就不做对应的路由过滤、客户端 `sessions.using` 缺失就给可读文案。所以同一份代码在 0.2.0-rc.2 至 0.3.0-rc.1 上都能跑，不需要分支版本号。
 
 ## 已知限制
 
@@ -209,6 +212,7 @@ dsh plugin --profile <你的profile> add link:/绝对路径/dsh-session-titler
 - [`docs/RELEASE-CHECKLIST-0.2.2.md`](docs/RELEASE-CHECKLIST-0.2.2.md) —— 0.2.2 发版/验收打勾清单（修「已删模型不回退」与「强制推理端点 400」，附录 A8）。
 - [`docs/PLAN-2026-11-05.md`](docs/PLAN-2026-11-05.md) —— 0.2.3 方案（对齐 DSH 0.2.2-rc.1 的菜单位置与兼容声明），批准正文原样存档。
 - [`docs/RELEASE-CHECKLIST-0.2.3.md`](docs/RELEASE-CHECKLIST-0.2.3.md) —— 0.2.3 发版/验收打勾清单。
+- [`docs/RELEASE-CHECKLIST-0.2.4.md`](docs/RELEASE-CHECKLIST-0.2.4.md) —— 0.2.4 发版/验收打勾清单（兼容 DSH 0.3.0-rc.1，放宽 `engines.dsh` 上界）。
 - [`docs/COMPAT-2026-11-05-dsh-0.2.2-rc.1.md`](docs/COMPAT-2026-11-05-dsh-0.2.2-rc.1.md) —— DSH `0.2.2-rc.1` 兼容性核查（源码级契约比对，含逐项结论与验证清单）。
 
 ## License

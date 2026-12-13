@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-titler",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "type": "module",
   "description": "DSH 会话标题生成器：把整个会话总结成一条新标题，确认后才写入。Session title generator for DeepSeek Harness: summarize the whole session into one title, then confirm before applying it.",
   "license": "MIT",
@@ -27,7 +27,7 @@
   ],
   "engines": {
     "node": ">=20.3",
-    "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+    "dsh": ">=0.2.0-rc.1 <0.4.0-0"
   },
   "scripts": {
     "test": "node --test"
@@ -67,7 +67,7 @@
       ]
     },
     "compatibility": {
-      "dsh": ">=0.2.0-rc.1 <0.3.0-0",
+      "dsh": ">=0.2.0-rc.1 <0.4.0-0",
       "dshReleases": {
         "0.2.0-rc.1": "unknown",
         "0.2.0-rc.2": "compatible",
@@ -82,7 +82,8 @@
         "0.2.1-rc.5": "unknown",
         "0.2.2-alpha.2": "unknown",
         "0.2.2-alpha.3": "unknown",
-        "0.2.2-rc.1": "compatible"
+        "0.2.2-rc.1": "compatible",
+        "0.3.0-rc.1": "compatible"
       }
     }
   }

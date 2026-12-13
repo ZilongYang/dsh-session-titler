@@ -563,3 +563,40 @@ try { … await resolve(route.provider, route.model) } catch (error) { … }
 
 - `node --check`、`npm test` = **31 条全绿**（行为未变，未新增用例）、`npm pack --dry-run` = **13 个文件**。
 - 实机（2026-11-05 子龙验收通过）：桌面版 DSH `0.2.2-rc.1` 上菜单行位于「复制会话 ID」之后、「归档」之前，点开弹窗/取消不写/确认写入/空白置灰均正常；CLI `0.2.1-rc.5` 上 legacy 位置（「重命名」下方）与「确认修改」路径无回归。0.2.3 随后发布（npm `0.2.3`、tag `v0.2.3`、GitHub Release）。
+
+### A10 DSH 0.3.0-rc.1 兼容自查与 0.2.4 声明放宽（2026-12-13）
+
+**背景**：DSH 已更新到 `0.3.0-rc.1`。DSH 自 `0.2.1-alpha.3` 起，插件兼容性**只按插件自己的 `engines.dsh` 判定**，`peerDependencies` 不参与；0.2.3 声明的 `>=0.2.0-rc.1 <0.3.0-0` 上界不含 0.3.x，插件在 0.3.x 上会被判 incompatible（拒装 / 拒载）。因此 0.2.4 把上界放宽到 `<0.4.0-0`，下界保持不变。
+
+**结论**：本插件没有用到 0.3.0 删除 / 改名的 API，无需迁移；本版只动兼容声明与文档，**功能代码零改动**。
+
+#### A10.1 0.3.0 删除 / 改名 API 自查
+
+| 0.3.0 删除 / 改名项 | 本仓使用情况 |
+|---|---|
+| `ctx.rewind` | 未使用（全仓检索 0 处） |
+| rewind Remote | 未使用 |
+| `sessionActivities`（已改名 `sessionPanelActivities`） | 旧名与新名均未使用 |
+| `ctx.sessionProjections` 的 `checkpoint` / `restore` / `hydrate` / `cachedSnapshot` | 未使用；`client.js` 里的 `restoreRef` 只是弹窗关闭后恢复焦点的本地 React ref，与投影 API 无关 |
+| `sessionProjectionCache.cachedPredecessorTitle` | 未使用 |
+| `evaluateState` | 未使用 |
+
+检索方式：在仓库内对上述标识符做全局检索（`*.js` / `*.json` / `*.yml`，排除 `node_modules`）。结论：命中 **0 处**，不存在需要迁移到新 API 的调用点。说明：本次是**插件侧使用面**的自查，未做 `0.2.2-rc.1 → 0.3.0-rc.1` 的逐包源码 diff（本轮不在范围内）。
+
+#### A10.2 本版（0.2.4）改动
+
+- `package.json`：`version` `0.2.3 → 0.2.4`；`engines.dsh` 与 `dsh.compatibility.dsh` 由 `>=0.2.0-rc.1 <0.3.0-0` 放宽为 `>=0.2.0-rc.1 <0.4.0-0`（下界不变；`<0.4.0-0` 仍排除 0.4.0 线的预发布）；`dsh.compatibility.dshReleases` 新增 `0.3.0-rc.1: compatible`。
+- 代码：`index.js` / `client.js` / `title.js` / `fence.js` **零改动**。
+- 文档：README 兼容表 `0.3.0-rc.1` 改为「已验证可用」、补「0.2.4 改了什么」、文档索引挂新清单；本附录；`docs/RELEASE-CHECKLIST-0.2.4.md`。
+
+#### A10.3 验证
+
+- `node --check index.js` / `client.js`（以及 `title.js` / `fence.js`）通过。
+- `npm test` = `node --test` **31 条全绿**（行为未变，未新增 / 删除用例）。
+- 实机（2026-12-13 子龙验收）：本机桌面版 DSH `0.3.0-rc.1` 上「生成标题」与「确认修改」应用正常。
+- `docs/02-open-source-and-marketplace.md` 的 0.2.4 发版记录（shasum、发布时间等）按惯例等 publish 之后补。
+
+#### A10.4 未做 / 残留
+
+- 本插件仍只注册 legacy Slot（`sidebar.workspaces.session.menu.item`），未迁移到 `ctx.contextMenus`；迁移留作后续独立改动。
+- 0.3.0-rc.1 上的菜单位置、窄窗口等交互项本次未逐项记录，只确认了标题生成与写入主链路。
