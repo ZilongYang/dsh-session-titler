@@ -645,3 +645,31 @@ try { … await resolve(route.provider, route.model) } catch (error) { … }
 - `0.4.x – 0.9.x` 未逐版实机验收，属**声明可用**而非「已验证可用」；`dshReleases` 仍按实测情况逐条标注。
 - `1.0.0` 的 API 变化未核对，届时必须重新评估上界，不能直接沿用本范围。
 - 发布（npm / tag / GitHub Release）仍按既有流程等子龙实机验收后执行；`docs/02` 的发版记录也在 publish 后再补。
+
+### A12 DSH `0.4.0-rc.1` 实测记录：0.2.6 只补兼容表条目（2026-12-28）
+
+**背景**：0.2.5 已把兼容范围放宽到 `>=0.2.0-rc.1 <1.0.0-0`，所以 `0.4.0-rc.1` 在 0.2.5 上本就能装、能跑；但 `dsh.compatibility.dshReleases` 里没有 `0.4.0-rc.1` 这一条，市场页面把它显示为「未实测（`unknown`）」。子龙在 0.4.0-rc.1 桌面版实机验收通过后，要求发 0.2.6 把这条实测结果记进去。
+
+**结论**：本版**没有代码变化**，只改版本号、兼容表条目与文档。
+
+#### A12.1 实机验收（2026-12-28 子龙验收）
+
+- 桌面版 DSH `0.4.0-rc.1`：顶栏「生成标题」正常；会话行菜单「生成标题」正常；弹窗内取消不写入标题。主链路三项全部通过。
+
+#### A12.2 本版（0.2.6）改动
+
+- `package.json`：`version` `0.2.5 → 0.2.6`；`dsh.compatibility.dshReleases` 新增 `0.4.0-rc.1: compatible`。
+- `package.json`：`engines.dsh` 与 `dsh.compatibility.dsh` 范围**不变**（`>=0.2.0-rc.1 <1.0.0-0`）；`0.3.0-rc.1: compatible` 及其它历史条目不动。
+- 代码：`index.js` / `client.js` / `title.js` / `fence.js` **零改动**。
+- 文档：README 兼容表新增 `0.4.0-rc.1`「已验证可用」行（`0.4.x – 0.9.x` 声明行备注保留）、补「0.2.6 改了什么」、文档索引挂新清单；本附录；`docs/RELEASE-CHECKLIST-0.2.6.md`。
+
+#### A12.3 验证
+
+- `node --check index.js` / `client.js` / `title.js` / `fence.js` 通过。
+- `npm test` = `node --test` **31 条全绿**（行为未变，未新增 / 删除用例）。
+- 实机（2026-12-28 子龙验收）：桌面版 DSH `0.4.0-rc.1` 顶栏生成标题、会话行菜单生成标题、取消不写入均通过。
+
+#### A12.4 未做 / 残留
+
+- 0.4.0-rc.1 上其它 DSH `0.x` 版本（0.4.x 后续 rc / 0.5+）仍未逐版实测，`dshReleases` 维持 `unknown` 或按实测补记。
+- 发布（npm / tag / GitHub Release）按既有流程由子龙执行；`docs/02` 发版记录 publish 后补。

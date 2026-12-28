@@ -174,7 +174,8 @@ dsh plugin --profile <你的profile> add link:/绝对路径/dsh-session-titler
 | `0.2.1-rc.2` | 已验证可用 | 桌面版与 CLI 均为该版本；客户端 `session-controller`/`gateway` 逐包 diff 无代码差异，「确认修改」实机验证通过（见 `docs/01` 附录 A7） |
 | `0.2.2-rc.1` | 已验证可用 | 桌面版 DSH `0.2.2-rc.1` 实机验收通过：菜单行落在「复制会话 ID」之后、「归档」之前，弹窗/取消/确认写入均正常（见 `docs/RELEASE-CHECKLIST-0.2.3.md`）；源码级依据见 `docs/COMPAT-2026-11-05-dsh-0.2.2-rc.1.md` |
 | `0.3.0-rc.1` | 已验证可用 | 子龙在本机桌面版 DSH `0.3.0-rc.1` 上实机验收通过：标题生成与「确认修改」写入正常；已按 0.3.0 移除/改名的 API 清单自查，未命中（见 `docs/01` 附录 A10） |
-| `0.4.x` – `0.9.x`（含预发布） | 声明可用（未逐版实测） | 0.2.5 起声明范围覆盖整个 `0.x`：插件运行时按宿主能力自适应、不猜版本号，因此 DSH 每发一个 minor 不再需要等本插件跟进；逐版仍可能标 `unknown`，含义是「未实测」而非「不可用」 |
+| `0.4.0-rc.1` | 已验证可用 | 子龙在本机桌面版 DSH `0.4.0-rc.1` 上实机验收通过：顶栏「生成标题」与会话行菜单「生成标题」均正常，取消不写入；0.2.6 把该版本记入 `dsh.compatibility.dshReleases`（见 `docs/01` 附录 A12 与 `docs/RELEASE-CHECKLIST-0.2.6.md`） |
+| `0.4.x` – `0.9.x`（含预发布） | 声明可用（未逐版实测） | 0.2.5 起声明范围覆盖整个 `0.x`：插件运行时按宿主能力自适应、不猜版本号，因此 DSH 每发一个 minor 不再需要等本插件跟进；逐版仍可能标 `unknown`，含义是「未实测」而非「不可用」；`0.4.0-rc.1` 已在 0.2.6 实测并单独标为「已验证可用」 |
 | `< 0.2.0-rc.1` / `>= 1.0.0-0` | 不支持 | 声明范围之外；`1.0.0` 起重新收紧，需重新核对 API 后另行放宽 |
 
 > **0.2.1 修了什么**：0.2.0 为了给重命名路径加存在性判断，把 `binding.session.rename` 摘成变量再裸调用，严格模式下丢了 `this`，于是点「确认修改」必报 `Cannot read properties of undefined (reading 'remote')`。0.2.1 改回与官方「重命名」同形的**方法调用**（`session.rename(title)`）。完整证据链见 `docs/01` 附录 A7。
@@ -186,6 +187,8 @@ dsh plugin --profile <你的profile> add link:/绝对路径/dsh-session-titler
 > **0.2.4 改了什么**：**没有功能代码变更**，只把兼容声明放开到 DSH 0.3.0。DSH 自 `0.2.1-alpha.3` 起插件兼容性只按插件自己的 `engines.dsh` 判定（`peerDependencies` 不参与），旧范围 `>=0.2.0-rc.1 <0.3.0-0` 不含 0.3.x，会在 0.3.x 上被判 incompatible；本版把 `engines.dsh` 与 `dsh.compatibility.dsh` 的上界一起放宽到 `<0.4.0-0`（下界不变），并在子龙实机验收后把 `0.3.0-rc.1` 标为 `compatible`。详见 `docs/01` 附录 A10 与 `docs/RELEASE-CHECKLIST-0.2.4.md`。
 
 > **0.2.5 改了什么**：**没有功能代码变更**，把兼容范围一次性放宽到「小于 1.0」：`engines.dsh` 与 `dsh.compatibility.dsh` 都是 `">=0.2.0-rc.1 <1.0.0-0"`（下界不变）。含义是 **DSH `0.x` 全程都允许安装与运行**——0.4、0.5、…、0.9 这些 minor 升级不会再因本插件上界没跟上而被判 incompatible，市场索引滞后约 24 小时的空窗也随之消失；**从 `1.0.0` 起才重新收紧**，届时需重新核对 API 后再决定是否放宽。DSH 校验时用 semver 的 `includePrerelease: true`，所以 `<1.0.0-0` 会接住 `0.9.x` 的预发布（如 `0.9.0-rc.1`），同时排除 `1.0.0` 的所有预发布（如 `1.0.0-alpha.0`）与正式版。`0.3.0-rc.1` 在 0.2.4 已实测并标 `compatible`，本次保留。详见 `docs/01` 附录 A11 与 `docs/RELEASE-CHECKLIST-0.2.5.md`。
+
+> **0.2.6 改了什么**：**没有代码变化**。子龙在 `0.4.0-rc.1` 桌面版实机验收通过后，本版只把 `0.4.0-rc.1` 记入 `dsh.compatibility.dshReleases`（`compatible`）并在兼容表标为「已验证可用」；`engines.dsh` / `dsh.compatibility.dsh` 范围（`>=0.2.0-rc.1 <1.0.0-0`）保持不变，已有历史版本条目不动，`index.js` / `client.js` / `title.js` / `fence.js` 零改动。详见 `docs/01` 附录 A12 与 `docs/RELEASE-CHECKLIST-0.2.6.md`。
 
 `package.json` 里有两处声明，含义不同：
 
@@ -217,6 +220,7 @@ dsh plugin --profile <你的profile> add link:/绝对路径/dsh-session-titler
 - [`docs/RELEASE-CHECKLIST-0.2.3.md`](docs/RELEASE-CHECKLIST-0.2.3.md) —— 0.2.3 发版/验收打勾清单。
 - [`docs/RELEASE-CHECKLIST-0.2.4.md`](docs/RELEASE-CHECKLIST-0.2.4.md) —— 0.2.4 发版/验收打勾清单（兼容 DSH 0.3.0-rc.1，放宽 `engines.dsh` 上界）。
 - [`docs/RELEASE-CHECKLIST-0.2.5.md`](docs/RELEASE-CHECKLIST-0.2.5.md) —— 0.2.5 发版/验收打勾清单（`engines.dsh` 上界放宽到 `<1.0.0-0`，覆盖 DSH 0.x 全程）。
+- [`docs/RELEASE-CHECKLIST-0.2.6.md`](docs/RELEASE-CHECKLIST-0.2.6.md) —— 0.2.6 发版/验收打勾清单（仅把 DSH `0.4.0-rc.1` 记入兼容表，无代码变化）。
 - [`docs/COMPAT-2026-11-05-dsh-0.2.2-rc.1.md`](docs/COMPAT-2026-11-05-dsh-0.2.2-rc.1.md) —— DSH `0.2.2-rc.1` 兼容性核查（源码级契约比对，含逐项结论与验证清单）。
 
 ## License
